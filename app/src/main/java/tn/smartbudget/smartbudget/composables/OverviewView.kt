@@ -8,9 +8,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import tn.smartbudget.smartbudget.R
 import tn.smartbudget.smartbudget.entity.ExpenseEntity
 
 @Composable
@@ -25,7 +27,7 @@ fun OverviewView(budget: Double, expenses: List<ExpenseEntity>, modifier: Modifi
     ) {
         Column {
             Text(
-                text = "Expenses:",
+                text = stringResource(R.string.expenses_label),
                 color = Color.White,
                 modifier = Modifier.padding(5.dp)
             )
@@ -39,7 +41,7 @@ fun OverviewView(budget: Double, expenses: List<ExpenseEntity>, modifier: Modifi
         }
         Column {
             Text(
-                text = "Remaining:",
+                text = stringResource(R.string.remaining_label),
                 color = Color.White,
                 modifier = Modifier.padding(5.dp)
             )

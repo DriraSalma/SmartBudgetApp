@@ -6,15 +6,22 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation3.runtime.NavKey
+import tn.smartbudget.smartbudget.R
 import tn.smartbudget.smartbudget.composables.*
 import tn.smartbudget.smartbudget.entity.ExpenseEntity
 import java.time.LocalDate
@@ -26,7 +33,13 @@ data class HomeRouting(
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
-fun HomeScreen(budget: String, expenses: List<ExpenseEntity>, onClick: () -> Unit) {
+fun HomeScreen(
+    budget: String,
+    expenses: List<ExpenseEntity>,
+    onClick: () -> Unit,
+    onOpenDrawer: () -> Unit,
+    onResetBudget: () -> Unit
+) {
     // Use safeDrawingPadding to avoid overlapping with status bar and navigation bar
     Box(
         modifier = Modifier
@@ -42,16 +55,39 @@ fun HomeScreen(budget: String, expenses: List<ExpenseEntity>, onClick: () -> Uni
         }
 
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(
-                text = "Smart Budget",
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF27548A),
-                modifier = Modifier.padding(10.dp)
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onOpenDrawer) {
+                    Icon(
+                        imageVector = Icons.Default.Menu,
+                        contentDescription = "Ouvrir le menu",
+                        tint = Color(0xFF27548A)
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.app_name),
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF27548A)
+                )
+                IconButton(onClick = onResetBudget) {
+                    Icon(
+                        imageVector = Icons.Default.Refresh,
+                        contentDescription = "Réinitialiser le budget",
+                        tint = Color(0xFF27548A)
+                    )
+                }
+            }
             
             Text(
                 text = currentDate,
@@ -63,12 +99,12 @@ fun HomeScreen(budget: String, expenses: List<ExpenseEntity>, onClick: () -> Uni
             BudgetView(
                 budget = budget,
                 modifier = Modifier
-                    .padding(20.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
                     .background(
                         color = Color(0xFF78C841),
                         shape = RoundedCornerShape(8.dp)
                     )
-                    .height(140.dp)
+                    .height(110.dp)
                     .fillMaxWidth()
             )
 
@@ -76,7 +112,7 @@ fun HomeScreen(budget: String, expenses: List<ExpenseEntity>, onClick: () -> Uni
                 budget = budgetDouble,
                 expenses = expenses,
                 modifier = Modifier
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
                     .background(
                         color = Color(0xFFF97A00),
                         shape = RoundedCornerShape(8.dp)
@@ -86,29 +122,30 @@ fun HomeScreen(budget: String, expenses: List<ExpenseEntity>, onClick: () -> Uni
 
             RegleView(
                 budgetDouble,
+                expenses,
                 modifier = Modifier
-                    .padding(10.dp)
-                    .height(120.dp)
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
                     .fillMaxWidth()
             )
 
+            // Fixed Section Title and Scrollable Expenses List
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(top = 5.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
+                    .weight(1f)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
                     .background(
                         color = Color.White,
                         shape = RoundedCornerShape(8.dp)
                     )
-                    .weight(1f) // Use weight to fill available space and allow scrolling in ListeView
             ) {
                 Text(
-                    "Expenses",
-                    fontSize = 25.sp,
+                    text = stringResource(R.string.expenses),
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF27548A),
                     modifier = Modifier
-                        .padding(10.dp)
+                        .padding(8.dp)
                         .align(Alignment.CenterHorizontally)
                 )
                 
@@ -116,6 +153,7 @@ fun HomeScreen(budget: String, expenses: List<ExpenseEntity>, onClick: () -> Uni
                     expenses = expenses,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .weight(1f)
                         .padding(horizontal = 8.dp)
                 )
             }

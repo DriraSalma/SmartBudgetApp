@@ -9,9 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import tn.smartbudget.smartbudget.R
 
 @Composable
 fun BudgetView (budget: String, modifier: Modifier = Modifier){
@@ -24,7 +26,7 @@ fun BudgetView (budget: String, modifier: Modifier = Modifier){
     ) {
         Row() {
             Text(
-                text = "Budget:",
+                text = stringResource(R.string.budget_label),
                 color = Color.White,
                 fontSize = 20.sp,
                 modifier = Modifier.padding(5.dp)
@@ -45,5 +47,3 @@ fun BudgetView (budget: String, modifier: Modifier = Modifier){
     }
 
 }
-
-

@@ -1,84 +1,99 @@
 package tn.smartbudget.smartbudget.composables
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.VerticalAlignmentLine
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import tn.smartbudget.smartbudget.R
+import tn.smartbudget.smartbudget.entity.ExpenseEntity
 
 @Composable
+fun RegleView(salair: Double, expenses: List<ExpenseEntity>, modifier: Modifier = Modifier) {
+    val essentielTotal = salair * 0.5
+    val loisirTotal = salair * 0.3
+    val epargneTotal = salair * 0.2
 
-fun RegleView(salair: Double, modifier: Modifier = Modifier) {
-    var essentiel = (salair * 0.5).toDouble()
-    var loisir = (salair * 0.3).toDouble()
-    var epargne = (salair * 0.2).toDouble()
+    val essentielSpent = expenses.filter { 
+        val cat = it.category.lowercase()
+        cat.contains("need") || cat.contains("besoin") || cat.contains("50")
+    }.sumOf { it.amount }
 
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+    val loisirSpent = expenses.filter { 
+        val cat = it.category.lowercase()
+        cat.contains("want") || cat.contains("loisir") || cat.contains("30")
+    }.sumOf { it.amount }
 
+    val epargneSpent = expenses.filter { 
+        val cat = it.category.lowercase()
+        cat.contains("save") || cat.contains("épargne") || cat.contains("epargne") || cat.contains("20")
+    }.sumOf { it.amount }
 
+    val essentielRemaining = essentielTotal - essentielSpent
+    val loisirRemaining = loisirTotal - loisirSpent
+    val epargneRemaining = epargneTotal - epargneSpent
+
+    val essentielProgress = if (essentielTotal > 0) (essentielSpent / essentielTotal).toFloat().coerceIn(0f, 1f) else 0f
+    val loisirProgress = if (loisirTotal > 0) (loisirSpent / loisirTotal).toFloat().coerceIn(0f, 1f) else 0f
+    val epargneProgress = if (epargneTotal > 0) (epargneSpent / epargneTotal).toFloat().coerceIn(0f, 1f) else 0f
+
+    val ruleTitle = stringResource(R.string.rule_50_30_20)
+    val restText = stringResource(R.string.rest_txt)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(color = Color.White, shape = RoundedCornerShape(8.dp))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .padding(4.dp)
-                .background(color = Color.White, shape = RoundedCornerShape(8.dp))
-                .width(120.dp)
-                .padding(8.dp)
-                .height(120.dp)
-            ,
+        Text(
+            text = ruleTitle,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF27548A)
+        )
 
+        EnvelopeProgressRow("50% Needs (Besoins)", essentielSpent, essentielTotal, essentielRemaining, essentielProgress, Color(0xFF008BFF), restText)
+        EnvelopeProgressRow("30% Wants (Loisirs)", loisirSpent, loisirTotal, loisirRemaining, loisirProgress, Color(0xFF8F0177), restText)
+        EnvelopeProgressRow("20% Savings (Épargne)", epargneSpent, epargneTotal, epargneRemaining, epargneProgress, Color(0xFF78C841), restText)
+    }
+}
+
+@Composable
+fun EnvelopeProgressRow(title: String, spent: Double, total: Double, remaining: Double, progress: Float, color: Color, restText: String) {
+    val percentage = (progress * 100).toInt()
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Column {
-                Text(text = "50% Needs", color = Color(0xFF008BFF))
-                Text(text = "$essentiel", color = Color(0xFF008BFF),fontWeight = FontWeight.Bold,fontSize = 30.sp)
-
-            }
+            Text(text = title, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = color)
+            Text(text = "$percentage% (${spent.toInt()} / ${total.toInt()} DT)", fontSize = 12.sp, color = Color.Gray)
         }
-
-        Box(
+        Spacer(modifier = Modifier.height(4.dp))
+        LinearProgressIndicator(
+            progress = { progress },
             modifier = Modifier
-                .padding(4.dp)
-                .background(color = Color.White, shape = RoundedCornerShape(8.dp))
-                .width(120.dp)
-                .padding(8.dp)
-                .height(120.dp)
-
-        ) {
-            Column {
-                Text(text = "30% Wants", color = Color(0xFF8F0177) )
-                Text(text = "$loisir", color = Color(0xFF8F0177) ,
-                        fontWeight = FontWeight.Bold,fontSize = 30.sp)
-            }
-        }
-
-        Box(
+                .fillMaxWidth()
+                .height(8.dp),
+            color = if (progress >= 1.0f) Color.Red else color,
+            trackColor = color.copy(alpha = 0.2f),
+        )
+        Row(
             modifier = Modifier
-                .padding(4.dp)
-                .background(color = Color.White, shape = RoundedCornerShape(8.dp))
-                .width(120.dp)
-                .padding(8.dp)
-                .height(120.dp)
-
+                .fillMaxWidth()
+                .padding(top = 2.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Column {
-                Text(text = "20% Savings", color = Color(0xFFFA5C5C))
-                Text(text = "$epargne",  color = Color(0xFFFA5C5C),fontWeight = FontWeight.Bold, fontSize = 30.sp)
-            }
+            Text(text = "$restText: ${remaining.toInt()} DT", fontSize = 11.sp, color = if (remaining < 0) Color.Red else Color.DarkGray)
         }
     }
 }
